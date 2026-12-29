@@ -1,0 +1,21 @@
+name: Docker smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --wait
+      - run: |
+          docker compose exec -T lab ffmpeg -v error -f lavfi -i anullsrc=r=16000:cl=mono -t 2 -f wav pipe:1 > /tmp/test.wav
+          curl -fsS -H 'X-Lab: 1' --data-binary @/tmp/test.wav http://127.0.0.1:8765/transcribe | jq -e '.seconds == 2 and .text == ""'
+          sudo apt-get update -qq && sudo apt-get install -y espeak-ng
+          espeak-ng -v fa -s 135 --stdout 'سلام امروز هوا خیلی خوب است' > /tmp/fa.wav
+          curl -fsS -H 'X-Lab: 1' --data-binary @/tmp/fa.wav http://127.0.0.1:8765/transcribe | jq -e 'del(.peaks) | select(.text | length > 0)'
+      - if: failure()
+        run: docker compose logs
