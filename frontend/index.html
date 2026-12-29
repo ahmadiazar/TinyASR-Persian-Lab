@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TinyASR · Persian Lab</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <header><strong dir="ltr"><i>ı▏▎▌▎▏ı</i> TinyASR / Persian Lab</strong><button id="lang">English</button></header>
+<aside class="local-note" data-en="To verify local processing, turn off Wi-Fi before transcribing.">برای اطمینان از لوکال بودن سرویس، وای‌فای را خاموش کنید.</aside>
 <main>
 <section>
 <small dir="ltr">FA &nbsp; / &nbsp; CPU &nbsp; / &nbsp; LOCAL</small>
@@ -16,7 +17,7 @@
 <input hidden type="file" accept="audio/*,.m4a,.ogg,.webm,.mp3,.wav" id="file"></div>
 <p id="name" dir="auto"></p>
 <audio controls hidden></audio>
-<p dir="ltr">MP3 · WAV · OGG · M4A · WebM &nbsp; / &nbsp; 32 MiB · 10 min</p>
+<p dir="ltr">MP3 · WAV · OGG · M4A · WebM &nbsp; / &nbsp; 256 MiB</p>
 <button id="go" class="accent" disabled data-en="Transcribe">تبدیل به متن</button>
 <p role="status"></p>
 </section>
@@ -31,5 +32,5 @@
 </section>
 </main>
 <footer dir="ltr">TinyASR Persian Lab &nbsp; / &nbsp; Mohammad Ahmadiazar</footer>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </html>

@@ -40,11 +40,12 @@ function choose(data){
   if(url)URL.revokeObjectURL(url)
   player.pause();player.removeAttribute('src');player.load();player.hidden=true
   blob=result=null;out.value=$('#name').textContent='';draw();say('','')
-  if(data?.size>32*1024**2)say('حجم فایل بیش از حد مجاز است.','File is too large.')
+  if(data?.size>256*1024**2)say('حجم فایل بیش از حد مجاز است.','File is too large.')
   else if(data?.size){
     blob=data;player.src=url=URL.createObjectURL(data);player.hidden=false
     $('#name').textContent=data.name||t('ضبط میکروفون','Microphone')
-    preview(data,id).catch(()=>{})
+    if(data.size<=12*1024**2)preview(data,id).catch(()=>{})
+    else say('نمودار موج پس از پردازش نمایش داده می‌شود.','Waveform available after transcription.')
   }
   render()
 }
@@ -73,17 +74,20 @@ rec.onclick=async()=>{
     stream=await navigator.mediaDevices.getUserMedia({audio:true})
     recorder=new MediaRecorder(stream)
     const parts=[]
-    recorder.ondataavailable=e=>parts.push(e.data)
+    let size=0
+    recorder.ondataavailable=e=>{
+      parts.push(e.data);size+=e.data.size
+      if(size>=250*1024**2&&recorder.state==='recording')recorder.stop()
+    }
     recorder.onstop=()=>{
       clearInterval(timer);stream.getTracks().forEach(track=>track.stop())
       recording=false;choose(new Blob(parts,{type:recorder.mimeType}))
     }
-    player.pause();recorder.start();recording=true
+    player.pause();recorder.start(1000);recording=true
     let seconds=0
     say('در حال ضبط…','Recording…')
     timer=setInterval(()=>{
       seconds++;say('ضبط · '+seconds+' ثانیه','Recording · '+seconds+' s')
-      if(seconds>=599&&recorder.state==='recording')recorder.stop()
     },1000)
   }catch{
     stream?.getTracks().forEach(track=>track.stop())
@@ -95,7 +99,7 @@ go.onclick=async()=>{
   try{
     const res=await fetch('/transcribe',{method:'POST',headers:{'X-Lab':'1'},body:blob})
     if(!res.ok){
-      if(res.status===413)return say('حداکثر ۱۰ دقیقه و ۳۲ مگابایت','Limit 10 min and 32 MiB')
+      if(res.status===413)return say('حداکثر حجم فایل ۲۵۶ مگابایت است.','Limit 256 MiB')
       if(res.status===429)return say('سرویس مشغول است.','Service busy.')
       throw Error()
     }
