@@ -1,0 +1,11 @@
+__pycache__/
+.env
+*.wav
+*.ogg
+*.webm
+*.m4a
+*.mp3
+*.flac
+results*.json
+samples/*
+!samples/README.md
