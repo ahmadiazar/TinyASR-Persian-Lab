@@ -27,6 +27,9 @@ class Engine:
         self.set_threads(self.model, 4)
 
     def decode(self, pcm):
+        return self.decode_chunks(pcm[i:i+64000] for i in range(0, len(pcm), 64000))
+
+    def decode_chunks(self, chunks):
         err = C.create_string_buffer(512)
         handle = self.file_new(self.model, b"fa", 4, err, len(err))
         if not handle:
@@ -38,8 +41,7 @@ class Engine:
                 words.extend(w["text"] for w in json.loads(batch))
 
         try:
-            for start in range(0, len(pcm), 64000):
-                data = pcm[start:start+64000]
+            for data in chunks:
                 buf = (C.c_float * (len(data)//4)).from_buffer_copy(data)
                 self.file_push(handle, buf, len(buf))
                 drain()
