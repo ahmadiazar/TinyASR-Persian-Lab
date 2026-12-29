@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TinyASR · Persian Lab</title>
+<link rel="stylesheet" href="style.css">
+<header><strong dir="ltr"><i>ı▏▎▌▎▏ı</i> TinyASR / Persian Lab</strong><button id="lang">English</button></header>
+<main>
+<section>
+<small dir="ltr">FA &nbsp; / &nbsp; CPU &nbsp; / &nbsp; LOCAL</small>
+<h1 data-en="Persian speech to text">تبدیل گفتار فارسی به متن</h1>
+<p data-en="Record or choose your audio. Processing stays on this computer.">صدایت را ضبط کن یا فایل انتخاب کن. پردازش روی همین دستگاه انجام می‌شود.</p>
+<canvas width="1200" height="170" aria-hidden="true"></canvas>
+<div class="row"><button id="record" class="accent"></button>
+<button id="pick" data-en="Choose audio">انتخاب فایل صوتی</button>
+<input hidden type="file" accept="audio/*,.m4a,.ogg,.webm,.mp3,.wav" id="file"></div>
+<p id="name" dir="auto"></p>
+<audio controls hidden></audio>
+<p dir="ltr">MP3 · WAV · OGG · M4A · WebM &nbsp; / &nbsp; 32 MiB · 10 min</p>
+<button id="go" class="accent" disabled data-en="Transcribe">تبدیل به متن</button>
+<p role="status"></p>
+</section>
+<section>
+<div class="row"><h2 data-en="Transcript">متن قابل ویرایش</h2><button id="reset" data-en="Clear">پاک کردن</button></div>
+<textarea lang="fa" dir="rtl" aria-label="Transcript" spellcheck="false"></textarea>
+<div class="row"><button id="copy" data-en="Copy">کپی متن</button><button id="save" data-en="Save TXT">دانلود متن</button></div>
+<hr>
+<h3 data-en="Performance">عملکرد مدل</h3>
+<div id="stats"></div>
+<p data-en="CPU per core during inference · Server memory after inference">CPU بر مبنای یک هسته حین تشخیص · حافظه سرویس بعد از تشخیص</p>
+</section>
+</main>
+<footer dir="ltr">TinyASR Persian Lab &nbsp; / &nbsp; Mohammad Ahmadiazar</footer>
+<script src="app.js"></script>
+</html>
