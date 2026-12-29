@@ -17,5 +17,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y espeak-ng
           espeak-ng -v fa -s 135 --stdout 'سلام امروز هوا خیلی خوب است' > /tmp/fa.wav
           curl -fsS -H 'X-Lab: 1' --data-binary @/tmp/fa.wav http://127.0.0.1:8765/transcribe | jq -e 'del(.peaks) | select(.text | length > 0)'
+      - name: Verify 64-minute WAV upload above 60 MB without truncation
+        run: |
+          set -euo pipefail
+          docker compose exec -T lab ffmpeg -v error -f lavfi -i anullsrc=r=8000:cl=mono -t 3865 -acodec pcm_s16le -f wav pipe:1 > /tmp/long.wav
+          wc -c /tmp/long.wav
+          curl -fsS -H 'X-Lab: 1' --data-binary @/tmp/long.wav http://127.0.0.1:8765/transcribe | jq -e 'del(.peaks) | select(.seconds == 3865 and .text == "")'
       - if: failure()
         run: docker compose logs
