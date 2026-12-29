@@ -1,0 +1,58 @@
+name: Offline Windows package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/offline.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and verify offline startup
+        run: |
+          set -euo pipefail
+          mkdir package
+          tag="tinyasr-persian-lab:offline-${GITHUB_SHA:0:10}"
+          docker build -t "$tag" .
+          docker compose config --format json | jq --arg tag "$tag" 'del(.services.lab.build) | .services.lab.image=$tag | .services.lab.pull_policy="never" | .name="tinyasr-persian-offline"' > package/compose.yaml
+          docker compose -f package/compose.yaml up --no-build --pull never --wait
+          curl -fsS http://127.0.0.1:8765/health
+          docker compose -f package/compose.yaml exec -T lab ffmpeg -v error -f lavfi -i anullsrc=r=16000:cl=mono -t 2 -f wav pipe:1 > /tmp/test.wav
+          curl -fsS -H 'X-Lab: 1' --data-binary @/tmp/test.wav http://127.0.0.1:8765/transcribe | jq -e '.seconds == 2 and .text == ""'
+          docker save -o package/tinyasr.tar "$tag"
+          cp LICENSE README.fa.md package/
+          cat > package/start-offline.cmd <<'CMD'
+          @echo off
+          cd /d "%~dp0"
+          docker image inspect TAG_PLACEHOLDER >nul 2>&1
+          if errorlevel 1 (
+            docker load -i tinyasr.tar
+            if errorlevel 1 goto fail
+          )
+          docker compose up --no-build --pull never --wait
+          if errorlevel 1 goto fail
+          start "" http://localhost:8765
+          exit /b 0
+          :fail
+          echo Start Docker Desktop in Linux mode and make sure port 8765 is free.
+          pause
+          exit /b 1
+          CMD
+          sed -i "s/TAG_PLACEHOLDER/$tag/g" package/start-offline.cmd
+          printf '@echo off\ncd /d "%%~dp0"\ndocker compose down\n' > package/stop-offline.cmd
+          sed -i 's/$/\r/' package/*.cmd
+          printf 'Extract all files. Start Docker Desktop (Linux containers, x86-64). Run start-offline.cmd. Use stop-offline.cmd to stop. The source build instructions in README.fa.md are optional.\n' > package/START-HERE.txt
+          (cd package && sha256sum tinyasr.tar > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinyASR-Windows-Offline
+          path: package/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 3
